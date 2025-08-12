@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withholding Tax Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8">
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Withholding Tax Calculator</h1>
+            <p class="text-gray-600">Calculate taxes on services and goods</p>
+        </div>
+
+        <div class="space-y-6">
+            <!-- Amount Input -->
+            <div>
+                <label for="amount" class="block text-sm font-semibold text-gray-700 mb-2">Invoice Amount (Including VAT)</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">₱</span>
+                    <input 
+                        type="number" 
+                        id="amount" 
+                        placeholder="0.00" 
+                        step="0.01"
+                        class="w-full pl-8 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none text-lg"
+                    >
+                </div>
+                <p class="text-xs text-gray-500 mt-1">Enter the total amount including 12% VAT</p>
+            </div>
+
+            <!-- Type Selection -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-3">Transaction Type</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button 
+                        id="servicesBtn" 
+                        class="type-btn bg-blue-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-600 transition-colors"
+                        data-type="services"
+                    >
+                        Services (1%)
+                    </button>
+                    <button 
+                        id="goodsBtn" 
+                        class="type-btn bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+                        data-type="goods"
+                    >
+                        Goods (2%)
+                    </button>
+                </div>
+            </div>
+
+
+
+            <!-- Results -->
+            <div id="results" class="hidden bg-gray-50 rounded-lg p-6 space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Invoice Amount (With VAT):</span>
+                    <span id="grossAmount" class="text-lg font-bold text-gray-800">₱0.00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">VAT Amount (12%):</span>
+                    <span id="vatAmount" class="text-lg font-bold text-orange-600">₱0.00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Net Amount (VAT Excluded):</span>
+                    <span id="netOfVat" class="text-lg font-bold text-gray-800">₱0.00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Withholding Tax Rate:</span>
+                    <span id="taxRate" class="text-lg font-bold text-blue-600">0%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-600 font-medium">Withholding Tax:</span>
+                    <span id="taxAmount" class="text-lg font-bold text-red-600">₱0.00</span>
+                </div>
+                <hr class="border-gray-300">
+                <div class="flex justify-between items-center">
+                    <span class="text-gray-800 font-bold text-lg">Amount Due:</span>
+                    <span id="finalAmount" class="text-xl font-bold text-green-600">₱0.00</span>
+                </div>
+            </div>
+
+            <!-- Clear Button -->
+            <button 
+                id="clearBtn" 
+                class="w-full bg-gray-500 text-white py-3 rounded-lg font-medium hover:bg-gray-600 transition-colors"
+            >
+                Clear
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let selectedType = 'services';
+        
+        // Type selection buttons
+        const typeButtons = document.querySelectorAll('.type-btn');
+        const servicesBtn = document.getElementById('servicesBtn');
+        const goodsBtn = document.getElementById('goodsBtn');
+        
+        typeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedType = btn.dataset.type;
+                
+                // Update button styles
+                typeButtons.forEach(b => {
+                    b.classList.remove('bg-blue-500', 'text-white');
+                    b.classList.add('bg-gray-200', 'text-gray-700');
+                });
+                
+                btn.classList.remove('bg-gray-200', 'text-white');
+                btn.classList.add('bg-blue-500', 'text-white');
+                
+                // Auto-calculate if amount is entered
+                const amount = parseFloat(document.getElementById('amount').value);
+                if (amount && amount > 0) {
+                    calculateTax();
+                }
+            });
+        });
+        
+        // Calculate function
+        function calculateTax() {
+            const grossAmount = parseFloat(document.getElementById('amount').value);
+            
+            if (!grossAmount || grossAmount <= 0) {
+                document.getElementById('results').classList.add('hidden');
+                return;
+            }
+            
+            // Calculate VAT and net amount
+            const vatRate = 0.12; // 12% VAT
+            const vatAmount = grossAmount * (vatRate / (1 + vatRate)); // VAT from gross amount
+            const netOfVat = grossAmount - vatAmount; // Net amount after removing VAT
+            
+            // Calculate withholding tax: Net of VAT × Withholding Rate
+            let withholdingRate = selectedType === 'services' ? 0.01 : 0.02;
+            let withholdingTax = netOfVat * withholdingRate;
+            let finalAmountToPay = grossAmount - withholdingTax;
+            
+            // Helper function to format numbers with commas
+            function formatCurrency(amount) {
+                return `₱${amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')}`;
+            }
+            
+            // Display results
+            document.getElementById('grossAmount').textContent = formatCurrency(grossAmount);
+            document.getElementById('vatAmount').textContent = formatCurrency(vatAmount);
+            document.getElementById('netOfVat').textContent = formatCurrency(netOfVat);
+            document.getElementById('taxRate').textContent = `${(withholdingRate * 100)}%`;
+            document.getElementById('taxAmount').textContent = formatCurrency(withholdingTax);
+            document.getElementById('finalAmount').textContent = formatCurrency(finalAmountToPay);
+            
+            document.getElementById('results').classList.remove('hidden');
+        }
+        
+
+        
+        // Clear button
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('amount').value = '';
+            document.getElementById('results').classList.add('hidden');
+            
+            // Reset to services
+            selectedType = 'services';
+            typeButtons.forEach(b => {
+                b.classList.remove('bg-blue-500', 'text-white');
+                b.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            servicesBtn.classList.remove('bg-gray-200', 'text-gray-700');
+            servicesBtn.classList.add('bg-blue-500', 'text-white');
+        });
+        
+        // Auto-calculate on amount input
+        document.getElementById('amount').addEventListener('input', () => {
+            calculateTax();
+        });
+        
+        // Enter key support
+        document.getElementById('amount').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                calculateTax();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96dbf8a43126a9a5',t:'MTc1NDk1OTc1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
