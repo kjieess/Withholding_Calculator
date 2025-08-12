@@ -1,15 +1,17 @@
+Here na ang final code:
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Withholding Tax Calculator</title>
+    <title>Invoice Calculator</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen py-8">
     <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8">
         <div class="text-center mb-8">
-            <h1 class="text-3xl font-bold text-gray-800 mb-2">Withholding Tax Calculator</h1>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Invoice Calculator</h1>
             <p class="text-gray-600">Calculate taxes on services and goods</p>
         </div>
 
@@ -33,20 +35,27 @@
             <!-- Type Selection -->
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-3">Transaction Type</label>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-3 gap-2">
                     <button 
                         id="servicesBtn" 
-                        class="type-btn bg-blue-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-600 transition-colors"
+                        class="type-btn bg-blue-500 text-white py-3 px-3 rounded-lg font-medium hover:bg-blue-600 transition-colors text-sm"
                         data-type="services"
                     >
-                        Services (1%)
+                        Services (2%)
                     </button>
                     <button 
                         id="goodsBtn" 
-                        class="type-btn bg-gray-200 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+                        class="type-btn bg-gray-200 text-gray-700 py-3 px-3 rounded-lg font-medium hover:bg-gray-300 transition-colors text-sm"
                         data-type="goods"
                     >
-                        Goods (2%)
+                        Goods (1%)
+                    </button>
+                    <button 
+                        id="governmentBtn" 
+                        class="type-btn bg-gray-200 text-gray-700 py-3 px-3 rounded-lg font-medium hover:bg-gray-300 transition-colors text-sm"
+                        data-type="government"
+                    >
+                        Government (5%)
                     </button>
                 </div>
             </div>
@@ -99,6 +108,7 @@
         const typeButtons = document.querySelectorAll('.type-btn');
         const servicesBtn = document.getElementById('servicesBtn');
         const goodsBtn = document.getElementById('goodsBtn');
+        const governmentBtn = document.getElementById('governmentBtn');
         
         typeButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -136,7 +146,14 @@
             const netOfVat = grossAmount - vatAmount; // Net amount after removing VAT
             
             // Calculate withholding tax: Net of VAT × Withholding Rate
-            let withholdingRate = selectedType === 'services' ? 0.01 : 0.02;
+            let withholdingRate;
+            if (selectedType === 'services') {
+                withholdingRate = 0.02; // 2%
+            } else if (selectedType === 'goods') {
+                withholdingRate = 0.01;// 1%
+            } else if (selectedType === 'government') {
+                withholdingRate = 0.05; // 5%
+            }
             let withholdingTax = netOfVat * withholdingRate;
             let finalAmountToPay = grossAmount - withholdingTax;
             
@@ -185,5 +202,5 @@
             }
         });
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96dbf8a43126a9a5',t:'MTc1NDk1OTc1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96dc0378f132a9a5',t:'MTc1NDk2MDE5My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
